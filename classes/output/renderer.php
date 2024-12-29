@@ -25,12 +25,12 @@
 
 namespace format_ucl\output;
 
-// require_once($CFG->dirroot.'/course/format/ucl/classes/external/toc.php');
-
 use core_courseformat\base as format_base;
 use core_courseformat\output\section_renderer;
 use completion_info;
 use context_course;
+use format_ucl\assessments;
+use format_ucl\contacts;
 use moodle_page;
 use moodle_url;
 use stdClass;
@@ -78,12 +78,8 @@ class renderer extends section_renderer {
     *
     * @param section|stdClass $section The course_section entry from DB
     */
-    public function format_ucl_section_progress($section): stdClass {
-        global $COURSE;
-        $course = $COURSE;
-
+    public function format_ucl_section_progress($section, $format, $course): stdClass {
         // Get all the Moodle things.
-        $format = course_get_format($course);
         $modinfo = $format->get_modinfo();
         $completioninfo = new completion_info($course);
         $cmids = $modinfo->sections[$section->section] ?? [];
@@ -137,11 +133,44 @@ class renderer extends section_renderer {
         $canviewhidden = has_capability('moodle/course:update', $context);
         $coursesections = $format->get_sections();
 
+        $visiblecount = 0;
+        $namecount = 0;
+        $modcount = 0;
+
         $data = new stdClass();
         foreach ($coursesections as $section) {
+
+            // Editor warning data.
+            if ($canviewhidden) {
+                if ($section->section) { // Don't count section 0.
+                    if ($section->visible) {
+                        $visiblecount ++;
+
+                        // Sections without a name.
+                        if (!$section->name) {
+                            $namecount ++;
+                        }
+
+                        // Sections with one or less mods,
+                        $modinfo = $format->get_modinfo();
+                        $cmids = $modinfo->sections[$section->section] ?? [];
+                        if (count($cmids) < 2) {
+                            $modcount ++;
+                        }
+
+                        // Sections with lots of mods, and no labels.
+                        if (count($cmids) > 5) {
+                            // TODO - not sure yet.
+                        }
+
+                    }
+                }
+            }
+
             if ($section->visible || $canviewhidden) {
                 $s = new stdClass;
                 $s->name = $format->get_section_name($section);
+
                 $s->url = new moodle_url('/course/section.php', ['id' => $section->id]);
                 $s->visible = $section->visible;
 
@@ -163,16 +192,42 @@ class renderer extends section_renderer {
                     }
                 }
 
-                // TODO - if mods?
-                if(!$USER->editing) {
-                    if ($course->enablecompletion) {
-                        $s->progress = $this->format_ucl_section_progress($section);
+                // Progress.
+                if ($course->enablecompletion) {
+                    if (!$USER->editing) {
+                        $s->progress = $this->format_ucl_section_progress($section, $format, $course);
                     }
                 }
 
                 // Add to template data.
                 $data->coursesection[] = $s;
             }
+        }
+
+        // Editor warnings.
+        $data->showwarning = false;
+
+        // Sections names check.
+        if ($namecount > 1) {
+            $data->showwarning = true;
+            $data->namecount = $namecount;
+        }
+        // Number of sections check.
+        if ($visiblecount > 16) {
+            $data->showwarning = true;
+            $data->sectioncount = $visiblecount;
+        }
+
+        // Activites per section in check.
+        if ($modcount > 1) {
+            $data->showwarning = true;
+            $data->modcount = $modcount;
+        }
+        $courseimage = false;
+        // Course image check.
+        if (!$courseimage) {
+            $data->showwarning = true;
+            $data->noimage = true;
         }
 
         // SHAME - Adding a new section requires some oddness.
@@ -207,7 +262,7 @@ class renderer extends section_renderer {
 
     /**
     * Return template data for next visible section - only called by section 0.
-    * // SHAME - by default section 0 dosn't have the previous/next to output in template.
+    * By default section 0 dosn't have the previous/next to output in the mustache template.
     *
     */
     public function format_ucl_next_section(): stdClass {
@@ -234,6 +289,7 @@ class renderer extends section_renderer {
                     $n->nexthidden = true;
                 }
                 return $n;
+                break;
             }
             $i++;
         }
@@ -242,7 +298,6 @@ class renderer extends section_renderer {
 
     /**
     * Return html for sectionactions menu.
-    * // SHAME - by default section 0 dosn't have the previous/next to output in template.
     *
     */
     public function format_ucl_sectionactions($data): string {
@@ -318,6 +373,24 @@ class renderer extends section_renderer {
     }
 
     /**
+     * SHAME - copied from
+     * moodle/course/format/classes/output/local/content/section/summary.php
+     * Generate html for first section summary.
+     *
+     */
+    public function format_ucl_firstsection_summary_text(stdClass $section): string {
+        global $COURSE;
+        $context = context_course::instance($COURSE->id);
+        $summarytext = file_rewrite_pluginfile_urls($section->summary->summarytext, 'pluginfile.php',
+            $context->id, 'course', 'section', $section->id);
+
+        $options = new stdClass();
+        $options->noclean = true;
+        $options->overflowdiv = true;
+        return format_text($summarytext, FORMAT_HTML, $options);
+    }
+
+    /**
      * Return data for first section.
      *
      * @param $data
@@ -329,10 +402,12 @@ class renderer extends section_renderer {
         $data->sections = ''; // Remove the rest of the data, not needed.
         if ($section->num == '0') {
             $section->displayonesection = true; // Magic to stop accordians.
-            $data->firstsection = $section;
 
             // Section title.
             $data->sectionname = $section->header->name;
+            // Summary.
+            $data->firstsectionsummary = $this->format_ucl_firstsection_summary_text($section);
+            $section->summary = ""; // We output this as firstsectionsummary in a different place.
 
             // Add next section for next/previous section template.
             if ($next = $this->format_ucl_next_section()) {
@@ -340,7 +415,6 @@ class renderer extends section_renderer {
             }
 
             // Single section editing.
-            // TODO - make better.
             if ($data->isediting) {
                 // Edit.
                 $params = [
@@ -352,8 +426,16 @@ class renderer extends section_renderer {
                 $data->editurl = new moodle_url('/course/editsection.php', $params);
                 $data->singleedit = true;
             }
+
             // Set first section to enable adding ucl metadata.
             $data->firstsection = $section;
+
+            // Assessments.
+            $data->assessments = assessments::get_assessments();
+
+            // Contacts.
+            $data->contacts = contacts::course_contacts_list();
+
         }
         return $data;
     }
@@ -394,14 +476,15 @@ class renderer extends section_renderer {
             if(isset($data->singlesection->singleheader->name)) {
                 $data->sectionname = $data->singlesection->singleheader->name;
             }
+
             // This only happens for the first section, when veiwed as single section.
             if(isset($data->singlesection->header->name)) {
                 $data->sectionname = $data->singlesection->header->name;
             }
 
             // In previous/next nav we want the first section to use the course url, not the section url.
-            // SHAME - Overwrite sectionnavigation previousurl.
             if ($data->singlesection->num == 1) {
+                // SHAME - Overwrite sectionnavigation previousurl.
                 $data->sectionnavigation->previousurl = new moodle_url('/course/view.php', ['id' => $COURSE->id]);
             }
 

@@ -57,7 +57,7 @@ if ($expandsection = optional_param('expandsection', 0, PARAM_INT)) {
 
     foreach ($coursesections as $section) {
         if ($section->section == $expandsection) {
-            // TODO - if section 0, redirect to /course/section.php?id=courseid;
+            // TODO - if section 0, redirect to /course/view.php?id=courseid;
             $redirect = new moodle_url('/course/section.php', ['id' => $section->id]);
             redirect($redirect); // TODO - are there any params to add to make this better?
         }

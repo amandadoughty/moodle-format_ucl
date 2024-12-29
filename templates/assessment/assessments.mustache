@@ -1,0 +1,29 @@
+<div class="row text-muted pb-2 d-none d-md-flex">
+    <div class="col-5"></div>
+    <div class="col-12 col-md-7">
+        <div class="row">
+            {{#learner}}
+            <div class="col-6">
+                Due
+            </div>
+            {{/learner}}
+
+            <div class="col">
+                <span class="d-none d-md-block">Feedback due</span>
+            </div>
+
+            {{#staff}}
+            <div class="col-4">
+                Marking
+            </div>
+            {{/staff}}
+        </div>
+    </div>
+</div>
+
+{{#assessments}}
+    <div class="row">
+        {{> format_ucl/assessment/assessment }}
+    </div>
+    <hr>
+{{/assessments}}

@@ -174,19 +174,25 @@
             Add UCL meta-data to this section.
         }}
         {{#firstsection}}
-            <li class="p-3">
-                <h3>Meta-data</h3>
-                <p>What is required meta-data e.g. learning outcomes etc</p>
-                <hr>
-                <h5>Course contacts</h5>
-                <p>Course contacts</p>
-                <hr>
-                <h5>Recent forum posts</h5>
-                <p>Recent forum posts</p>
-                <hr>
-                <h5>Course assessements</h5>
-                <p>For learners show summative assessments with metadate from sits (weight? etc).<p>
-                <p>For admin show editing including maping and transfer of marks.</p>
+            <li>
+                <div>
+                    {{{firstsectionsummary}}}
+                </div>
+
+                {{#contacts}}
+                <div class="py-3">
+                    <h4>Contacts</h4>
+                    {{> format_ucl/contacts/contacts }}
+                </div>
+                {{/contacts}}
+
+                {{#assessments}}
+                <div class="py-3">
+                    <h4>Summative assessments</h4>
+                    {{{assessments}}}
+                </div>
+                {{/assessments}}
+
             </li>
             {{> core_courseformat/local/content/section }}
         {{/firstsection}}

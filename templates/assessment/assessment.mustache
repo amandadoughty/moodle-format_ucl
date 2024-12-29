@@ -1,0 +1,49 @@
+ <div class="col-12 col-md-5 mb-2">
+    <div class="d-flex align-items-start">
+    <img src="{{icon}}" alt="" class="flex-shrink-0 mr-2" style="width: 2rem; height: 2rem;">
+    <div>
+        <a href="{{{url}}}">{{{name}}}</a>
+
+        {{#staff}}
+            {{#hiddenfromstudents}}
+            <br><div class="badge badge-warning"><i class="fa-regular fa-eye-slash"></i> Hidden from students</div>
+            {{/hiddenfromstudents}}
+
+            <br><span class="text-muted">Due:</span> {{duedate}}
+        {{/staff}}
+        </div>
+    </div>
+</div>
+
+<div class="col-12 col-md-7">
+    <div class="row">
+        {{#learner}}
+        <div class="col-6">
+            <span class="text-muted d-md-none">Due: </span> {{duedate}}
+            {{! Badges }}
+            {{#done}}
+                <br><div class="badge badge-success">Done</div>
+            {{/done}}
+        </div>
+        {{/learner}}
+
+        <div class="col">
+            <span class="text-muted d-md-none">Feedback due: </span>{{feedbackduedate}}
+            {{! Badges }}
+            {{#markoverdue}}
+                <br><div class="badge badge-danger">Overdue</div>
+            {{/markoverdue}}
+            {{#feedbackreleased}}
+                <br><div class="badge badge-success">Released</div>
+            {{/feedbackreleased}}
+        </div>
+
+        {{#staff}}
+        <div class="col-4">
+            {{#requiremarking}}
+                <a href="{{{url}}}">{{{requiremarking}}} require marking</a>
+            {{/requiremarking}}
+        </div>
+        {{/staff}}
+    </div>
+</div>

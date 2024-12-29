@@ -171,15 +171,50 @@
     {{> format_ucl/newsectionredirect }}
 {{/newsectionredirect}}
 
+{{#toc}}
+{{#showwarning}}
+<div class="d-none d-lg-block p-3 alert alert-warning">
+<div class="badge badge-warning mb-3">Warnings</div>
+
+    {{#noimage}}
+    <h6>No course image</h6>
+    <p>Add a <a href="{{{ config.wwwroot }}}/course/edit.php?id={{courseid}}#fitem_id_overviewfiles_filemanager">course image</a> to provide personality and make your course more identifiable for learners.</p>
+    {{/noimage}}
+
+    {{#namecount}}
+    <h6>{{namecount}} unnamed sections</h6>
+    <p>All course sections should have meaningful names.</p>
+    {{/namecount}}
+
+    {{#sectioncount}}
+    <h6>{{sectioncount}} sections</h6>
+    <p>Courses should have a maximum of 16 sections. Consider combining related materials into a single section.</p>
+    {{/sectioncount}}
+
+    {{#modcount}}
+    <h6>{{modcount}} sections have one or less activities/resourses</h6>
+    <p>Consider combining related materials into a single section.</p>
+    {{/modcount}}
+</div>
+{{/showwarning}}
+{{/toc}}
+
+
 <div class="row pt-3">
     {{#toc}}
-    {{! TODO - Mobile toc? }}
-    <div class="d-none d-md-block col-md-3">
+    {{! Mobile toc trigger. }}
+    <div id="mobile-toc-fab" class="d-lg-none  position-fixed w-100 text-center">
+        <a href="#ucl-course-toc" class="fadeInUp btn btn-warning rounded-pill mb-2 d-inline-flexjustify-content-center align-items-center">
+        <i class="fa-solid fa-bars mr-2"></i>
+        Table of contents
+        </a>
+    </div>
+    <div id="ucl-course-toc" class="col-lg-3 d-none d-lg-block animate-enter">
         {{> format_ucl/toc/toc }}
     </div>
     {{/toc}}
 
-    <div class="col">
+    <div id="ucl-course-content" class="col">
         <div class="d-flex align-items-center">
             <h2 class="ucl-section-name">{{{sectionname}}}</h2>
 
@@ -191,8 +226,7 @@
 
             {{#singleedit}}
                 <div class="ml-auto">
-                    <a href="{{{editurl}}}">
-                        <i class="fa-regular fa-pen-to-square mr-2"></i>
+                    <a class="btn btn-outline-secondary" href="{{{editurl}}}">
                         Edit
                     </a>
                 </div>
@@ -214,6 +248,50 @@
     });
     {{/js}}
 {{/isediting}}
+
+
+
+<style>
+/* TODO - all in media query. */
+div#ucl-course-toc:target {
+    display: block !important;
+    position: absolute !important;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 2rem;
+    background-color: white;
+    min-height: 100vh;
+    z-index: 3000;
+}
+
+div#ucl-course-toc:target + #ucl-course-content {
+    display: none;
+}
+
+/* TODO - make better. */
+/* Can we reverse, so anything not this is display none? */
+.format-ucl:has(#ucl-course-toc:target) #ucl-footer,
+.format-ucl:has(#ucl-course-toc:target) #course-header-bg,
+.format-ucl:has(#ucl-course-toc:target) #ucl-navbar,
+.format-ucl:has(#ucl-course-toc:target) #ucl-mobile-menu,
+.format-ucl:has(#ucl-course-toc:target) #mobile-toc-fab,
+.format-ucl:has(#ucl-course-toc:target) .drawer-toggles {
+    display: none !important;
+}
+
+#mobile-toc-fab {
+    bottom: 30px;
+    left: 0;
+    z-index: 1060;
+    a {
+        box-shadow: 0.3em 0.3em 0 0 #1a1a1a !important;
+        border: 2px solid #1a1a1a !important;
+    }
+}
+
+</style>
 
 {{! Js for progress when not editing. }}
 {{^isediting}}
