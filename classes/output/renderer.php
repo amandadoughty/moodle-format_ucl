@@ -27,6 +27,7 @@ namespace format_ucl\output;
 
 use core_courseformat\base as format_base;
 use core_courseformat\output\section_renderer;
+use core_course\external\course_summary_exporter;
 use completion_info;
 use context_course;
 use format_ucl\assessments;
@@ -212,6 +213,7 @@ class renderer extends section_renderer {
             $data->showwarning = true;
             $data->namecount = $namecount;
         }
+
         // Number of sections check.
         if ($visiblecount > 16) {
             $data->showwarning = true;
@@ -223,9 +225,9 @@ class renderer extends section_renderer {
             $data->showwarning = true;
             $data->modcount = $modcount;
         }
-        $courseimage = false;
+
         // Course image check.
-        if (!$courseimage) {
+        if (!course_summary_exporter::get_course_image($course)) {
             $data->showwarning = true;
             $data->noimage = true;
         }

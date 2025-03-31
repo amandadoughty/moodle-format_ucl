@@ -171,34 +171,7 @@
     {{> format_ucl/newsectionredirect }}
 {{/newsectionredirect}}
 
-{{#toc}}
-{{#showwarning}}
-<div class="d-none d-lg-block p-3 alert alert-warning">
-<div class="badge badge-warning mb-3">Warnings</div>
-
-    {{#noimage}}
-    <h6>No course image</h6>
-    <p>Add a <a href="{{{ config.wwwroot }}}/course/edit.php?id={{courseid}}#fitem_id_overviewfiles_filemanager">course image</a> to provide personality and make your course more identifiable for learners.</p>
-    {{/noimage}}
-
-    {{#namecount}}
-    <h6>{{namecount}} unnamed sections</h6>
-    <p>All course sections should have meaningful names.</p>
-    {{/namecount}}
-
-    {{#sectioncount}}
-    <h6>{{sectioncount}} sections</h6>
-    <p>Courses should have a maximum of 16 sections. Consider combining related materials into a single section.</p>
-    {{/sectioncount}}
-
-    {{#modcount}}
-    <h6>{{modcount}} sections have one or less activities/resourses</h6>
-    <p>Consider combining related materials into a single section.</p>
-    {{/modcount}}
-</div>
-{{/showwarning}}
-{{/toc}}
-
+{{> format_ucl/warnings/warnings }}
 
 <div class="row pt-3">
     {{#toc}}
