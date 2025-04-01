@@ -73,6 +73,43 @@ class renderer extends section_renderer {
         return $this->render(format_base::instance($course)->inplace_editable_render_section_name($section, false));
     }
 
+    /**
+     * Renders HTML for the menus to add activities and resources to the current course
+     *
+     * Renders the ajax control (the link which when clicked produces the activity chooser modal). No noscript fallback.
+     *
+     * @param stdClass $course
+     * @param int $section relative section number (field course_sections.section)
+     * @param int $sectionreturn The section to link back to
+     * @param array $displayoptions additional display options, for example blocks add
+     *     option 'inblock' => true, suggesting to display controls vertically
+     * @return string
+     */
+    function course_section_add_cm_control($course, $section, $sectionreturn = null, $displayoptions = array()) {
+        // Check to see if user can add menus.
+        if (!has_capability('moodle/course:manageactivities', context_course::instance($course->id))
+                || !$this->page->user_is_editing()) {
+            return '';
+        }
+
+        // Load the JS for the modal.
+        $this->course_activitychooser($course->id);
+
+        return $this->render_from_template(
+            'format_ucl/content/divider',
+            [
+                'section' => $section,
+                'courseid' => $course->id,
+                'labelurl' => new moodle_url('/course/mod.php',
+                    ['id' => $course->id,
+                    'add' => 'label',
+                    'section' => $section,
+                    'beforemod' => '0']
+                ),
+            ]
+        );
+    }
+
 
     /**
     * Given a section, return the data for progress.

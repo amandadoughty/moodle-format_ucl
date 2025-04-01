@@ -171,7 +171,9 @@
     {{> format_ucl/newsectionredirect }}
 {{/newsectionredirect}}
 
+{{! TODO - only show wranings when "this is the main course page"... }}
 {{> format_ucl/warnings/warnings }}
+
 
 <div class="row pt-3">
     {{#toc}}
@@ -226,43 +228,49 @@
 
 <style>
 /* TODO - all in media query. */
-div#ucl-course-toc:target {
-    display: block !important;
-    position: absolute !important;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 2rem;
-    background-color: white;
-    min-height: 100vh;
-    z-index: 3000;
-}
+@media (max-width: 767.98px) {
+    div#ucl-course-toc:target {
+        display: block !important;
+        position: absolute !important;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 2rem;
+        background-color: white;
+        min-height: 100vh;
+        z-index: 3000;
+    }
 
-div#ucl-course-toc:target + #ucl-course-content {
-    display: none;
-}
+    div#ucl-course-toc:target + #ucl-course-content {
+        display: none;
+    }
 
-/* TODO - make better. */
-/* Can we reverse, so anything not this is display none? */
-.format-ucl:has(#ucl-course-toc:target) #ucl-footer,
-.format-ucl:has(#ucl-course-toc:target) #course-header-bg,
-.format-ucl:has(#ucl-course-toc:target) #ucl-navbar,
-.format-ucl:has(#ucl-course-toc:target) #ucl-mobile-menu,
-.format-ucl:has(#ucl-course-toc:target) #mobile-toc-fab,
-.format-ucl:has(#ucl-course-toc:target) .drawer-toggles {
-    display: none !important;
+    /* TODO - make better. */
+    /* Can we reverse, so anything not this is display none? */
+    .format-ucl:has(#ucl-course-toc:target) {
+        #ucl-footer,
+        #course-header-bg,
+        #ucl-navbar,
+        #ucl-mobile-menu,
+        #mobile-toc-fab,
+        .drawer-toggles {
+            display: none !important;
+        }
+    }
+
+
 }
 
 #mobile-toc-fab {
-    bottom: 30px;
-    left: 0;
-    z-index: 1060;
-    a {
-        box-shadow: 0.3em 0.3em 0 0 #1a1a1a !important;
-        border: 2px solid #1a1a1a !important;
+        bottom: 30px;
+        left: 0;
+        z-index: 1060;
+        a {
+            box-shadow: 0.3em 0.3em 0 0 #1a1a1a !important;
+            border: 2px solid #1a1a1a !important;
+        }
     }
-}
 
 </style>
 
@@ -360,6 +368,10 @@ require(['jquery'], function($) {
 
 
 <style>
+/* TODO - sort out sticky nav on section pages... */
+#page-navbar {
+    position: relative !important;
+}
 /* TODO - sort out the header, rather than hiding. */
 #page-course-view-section-ucl .page-header-headings h1 {
   display: none;
