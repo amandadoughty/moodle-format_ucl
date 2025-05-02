@@ -48,6 +48,13 @@ class assessments {
         // Check we have summative assessments.
         if ($summative = assess_type::get_assess_type_records_by_courseid($COURSE->id, "1")) {
             $modinfo = get_fast_modinfo($COURSE->id, $USER->id);
+            $mods = $modinfo->get_cms();
+            // Mod ids array to check cmid exists.
+            $cmids = [];
+            foreach ($mods as $mod) {
+                $cmids[] = $mod->id;
+            }
+
             $context = context_course::instance($COURSE->id);
             $canedit = has_capability('moodle/course:update', $context);
 
@@ -64,7 +71,12 @@ class assessments {
             foreach ($summative as $assess) {
 
                 // Check this is a course mod.
-                if (isset($assess->cmid)) {
+                if ($assess->cmid != 0) {
+                    // Skip mods where cmid is not in the course.
+                    if (!in_array($assess->cmid, $cmids)) {
+                        continue;
+                    }
+
                     $cmid = $assess->cmid;
                     $mod = $modinfo->get_cm($cmid);
 
