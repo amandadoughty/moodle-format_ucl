@@ -470,10 +470,10 @@ class renderer extends section_renderer {
             $data->firstsection = $section;
 
             // Assessments.
-            $data->assessments = assessments::get_assessments();
+            // $data->assessments = assessments::get_assessments();
 
             // Contacts.
-            $data->contacts = contacts::course_contacts_list();
+            // $data->contacts = contacts::course_contacts_list();
 
         }
         return $data;
